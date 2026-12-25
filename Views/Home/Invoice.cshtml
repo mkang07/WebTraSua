@@ -1,0 +1,53 @@
+﻿@using System.Linq
+@model QuanTraSua.Models.Order
+@{
+    ViewBag.Title = "Hóa đơn #" + Model.OrderID;
+}
+
+<div class="card-pastel" style="max-width: 680px; margin: 0 auto; padding: 32px;">
+    <div style="text-align: center; border-bottom: 2px dashed #F7C6D2; padding-bottom: 20px; margin-bottom: 22px;">
+        <div style="font-size: 2.2rem; margin-bottom: 6px;">🧋</div>
+        <h2 style="color: #E6738E; font-weight: 800; margin: 0 0 6px;">HÓA ĐƠN THANH TOÁN</h2>
+        <span style="background:#FDE8EE; color:#D15674; padding:4px 14px; border-radius:999px; font-weight:700; font-size:0.9rem;">
+            Mã đơn hàng: #@Model.OrderID
+        </span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:20px; font-size:0.93rem; color:#6D4F58;">
+        <div><strong>Thu ngân:</strong> @(Model.User != null ? Model.User.FullName : "Quản trị viên")</div>
+        <div><strong>Thời gian:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+
+    <table class="table-pastel">
+        <thead>
+            <tr>
+                <th style="text-align: left;">Món đã đặt</th>
+                <th style="text-align: center;">SL</th>
+                <th style="text-align: right;">Đơn giá</th>
+                <th style="text-align: right;">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detail in Model.OrderDetails)
+            {
+                <tr>
+                    <td style="font-weight: 600;">@(detail.Product != null ? detail.Product.ProductName : "Món #" + detail.ProductID)</td>
+                    <td style="text-align: center;">@detail.Quantity</td>
+                    <td style="text-align: right;">@detail.UnitPrice.ToString("N0") đ</td>
+                    <td style="text-align: right; font-weight: 700;">@((detail.Quantity * detail.UnitPrice).ToString("N0")) đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:18px; border-top:2px dashed #F7C6D2;">
+        <span style="font-size: 1.1rem; font-weight: 700;">Tổng cộng:</span>
+        <span style="font-size: 1.5rem; font-weight: 800; color: #E6738E;">@Model.TotalAmount.ToString("N0") đ</span>
+    </div>
+
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:28px;">
+        <button type="button" onclick="window.print()" class="btn-outline-pink">🖨️ In hóa đơn</button>
+        <a href="@Url.Action("Index", "Home")" class="btn-pink">Đặt đơn mới</a>
+        <a href="@Url.Action("Orders", "Home")" class="btn-outline-pink">Lịch sử đơn</a>
+    </div>
+</div>

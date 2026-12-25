@@ -1,0 +1,233 @@
+﻿@using System.Linq
+@model IEnumerable<QuanTraSua.Models.Product>
+@{
+    ViewBag.Title = "Thực đơn";
+}
+
+<style>
+    .hero-pastel {
+        background: linear-gradient(135deg, #FBD5DF 0%, #FDECEF 55%, #F8C8D6 100%);
+        border: 1.5px solid #F7C6D2;
+        border-radius: 24px;
+        padding: 32px 36px;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        box-shadow: 0 10px 26px rgba(230, 115, 142, 0.12);
+    }
+
+    .hero-tag {
+        display: inline-block;
+        background: #FFFFFF;
+        color: #E6738E;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        border: 1px solid #F7C6D2;
+    }
+
+    .hero-title {
+        font-size: 1.95rem;
+        font-weight: 800;
+        color: #432C33;
+        margin: 0 0 8px;
+    }
+
+    .hero-sub {
+        color: #7A5A63;
+        margin: 0;
+        font-size: 0.98rem;
+    }
+
+    .search-box {
+        background: #FFFFFF;
+        border: 1.5px solid #F7C6D2;
+        border-radius: 14px;
+        padding: 10px 16px;
+        width: 280px;
+        max-width: 100%;
+        color: #432C33;
+        outline: none;
+        font-size: 0.95rem;
+    }
+
+        .search-box:focus {
+            border-color: #E6738E;
+            box-shadow: 0 0 0 3px rgba(230, 115, 142, 0.18);
+        }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+        gap: 22px;
+    }
+
+    .drink-card {
+        background: #FFFFFF;
+        border: 1.5px solid #F7C6D2;
+        border-radius: 22px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 8px 22px rgba(230, 115, 142, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .drink-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(230, 115, 142, 0.18);
+        }
+
+    .drink-visual {
+        border-radius: 16px;
+        padding: 20px 12px 14px;
+        text-align: center;
+        position: relative;
+        margin-bottom: 14px;
+    }
+
+    .drink-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #D15674;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid #F7C6D2;
+    }
+
+    .drink-name {
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: #432C33;
+        margin: 0 0 6px;
+    }
+
+    .drink-desc {
+        color: #8B6D76;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        flex-grow: 1;
+        margin-bottom: 14px;
+    }
+
+    .drink-price {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #E6738E;
+        margin-bottom: 14px;
+    }
+
+    .order-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .qty-input {
+        width: 68px;
+        padding: 9px 10px;
+        border-radius: 12px;
+        border: 1.5px solid #F7C6D2;
+        text-align: center;
+        font-weight: 700;
+        color: #432C33;
+    }
+</style>
+
+<section class="hero-pastel">
+    <div>
+        <span class="hero-tag">✨ Signature Pastel Menu</span>
+        <h1 class="hero-title">Thực đơn Trà Sữa Hôm Nay</h1>
+        <p class="hero-sub">Trà ủ tươi mỗi ngày • Trân châu nấu ấm • Chọn món thêm ngay vào giỏ</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Tìm tên trà sữa..." onkeyup="filterDrinks()" />
+        <a href="@Url.Action("Cart", "Home")" class="btn-pink">
+            Giỏ hàng (@(ViewBag.CartCount ?? 0))
+        </a>
+    </div>
+</section>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-pastel-success">✅ @TempData["Success"]</div>
+}
+
+<div class="menu-grid" id="menuGrid">
+    @foreach (var item in Model)
+    {
+        string nameLower = (item.ProductName ?? "").ToLower();
+        string teaColor = "#D99B66";
+        string bgTint = "linear-gradient(180deg, #FDF1F4 0%, #FBE2E8 100%)";
+        string tagText = "Best Seller";
+
+        if (nameLower.Contains("matcha"))
+        {
+            teaColor = "#88B872";
+            bgTint = "linear-gradient(180deg, #F1F8EE 0%, #FCE6EC 100%)";
+            tagText = "Thanh mát";
+        }
+        else if (nameLower.Contains("ô long") || nameLower.Contains("o long"))
+        {
+            teaColor = "#C87D4B";
+            bgTint = "linear-gradient(180deg, #FDF3EA 0%, #FCE4EB 100%)";
+            tagText = "Thơm đậm";
+        }
+        else if (nameLower.Contains("hồng trà") || nameLower.Contains("hong tra"))
+        {
+            teaColor = "#C95B4E";
+            bgTint = "linear-gradient(180deg, #FDECEE 0%, #F9D5DF 100%)";
+            tagText = "Đậm vị trà";
+        }
+
+        <article class="drink-card" data-name="@nameLower">
+            <div class="drink-visual" style="background: @bgTint;">
+                <span class="drink-badge">@tagText</span>
+                <svg width="86" height="104" viewBox="0 0 90 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="52" y="6" width="8" height="36" rx="4" transform="rotate(14 52 6)" fill="#E6738E" />
+                    <path d="M22 34H68L62 96C61.5 100.5 57.8 104 53.3 104H36.7C32.2 104 28.5 100.5 28 96L22 34Z" fill="#FFFFFF" stroke="#E6738E" stroke-width="2.5" />
+                    <path d="M24.5 50H65.5L61.2 95C60.9 98.5 58 101 54.5 101H35.5C32 101 29.1 98.5 28.8 95L24.5 50Z" fill="@teaColor" fill-opacity="0.88" />
+                    <ellipse cx="45" cy="34" rx="25" ry="5" fill="#F7C6D2" stroke="#E6738E" stroke-width="2" />
+                    <circle cx="36" cy="91" r="4" fill="#432C33" />
+                    <circle cx="46" cy="93" r="4" fill="#432C33" />
+                    <circle cx="54" cy="89" r="4" fill="#432C33" />
+                    <circle cx="41" cy="83" r="3.5" fill="#432C33" />
+                    <circle cx="50" cy="82" r="3.5" fill="#432C33" />
+                </svg>
+            </div>
+
+            <h3 class="drink-name">@item.ProductName</h3>
+            <p class="drink-desc">@item.Description</p>
+            <div class="drink-price">@item.Price.ToString("N0") đ</div>
+
+            <form method="post" action="@Url.Action("AddToCart", "Home")" class="order-form">
+                <input type="hidden" name="id" value="@item.ProductID" />
+                <input type="number" name="quantity" value="1" min="1" max="50" class="qty-input" />
+                <button type="submit" class="btn-pink" style="flex: 1;">+ Thêm vào giỏ</button>
+            </form>
+        </article>
+    }
+</div>
+
+<script>
+        function filterDrinks() {
+            var input = document.getElementById('searchInput');
+            var keyword = (input instanceof HTMLInputElement) ? input.value.toLowerCase().trim() : '';
+            var cards = document.querySelectorAll('.drink-card');
+            cards.forEach(function (card) {
+                var name = card.getAttribute('data-name') || '';
+                if (card instanceof HTMLElement) {
+                    card.style.display = name.indexOf(keyword) > -1 ? 'flex' : 'none';
+                }
+            });
+        }
+</script>
